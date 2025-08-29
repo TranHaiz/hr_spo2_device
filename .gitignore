@@ -1,0 +1,27 @@
+# STM32CubeIDE / Eclipse
+.settings/
+*.launch
+.metadata/
+*.sublime-workspace
+*.sublime-project
+
+# Build output
+Debug/
+Release/
+build/
+*.o
+*.d
+*.elf
+*.map
+*.lst
+*.bin
+*.hex
+
+# Backup files
+*~
+*.bak
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
