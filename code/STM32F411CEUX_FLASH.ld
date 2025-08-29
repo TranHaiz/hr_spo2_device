@@ -44,8 +44,9 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 /* Memories definition */
 MEMORY
 {
-  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 128K
-  FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 512K
+  RAM    	 (xrw)    : ORIGIN 	= 0x20000000, LENGTH = 128K
+  USER_DATA(rx)		: ORIGIN 	= 0x8040000, 	LENGTH = 256K
+  FLASH    (rx)    : ORIGIN = 0x8000000,  LENGTH = 256K
 }
 
 /* Sections */
@@ -59,7 +60,16 @@ SECTIONS
     KEEP(*(.isr_vector)) /* Startup code */
     . = ALIGN(4);
   } >FLASH
-
+	
+	/*User sstored data*/
+	.user_data_flash :
+  {
+    . = ALIGN(4);
+    *(.user_data_flash)		/* .user_data_flash sections */
+    *(.user_data_flash*)	/* .user_data_flash sections */
+    . = ALIGN(4);
+  } >USER_DATA
+  
   /* The program code and other data into "FLASH" Rom type memory */
   .text :
   {
