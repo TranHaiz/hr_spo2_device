@@ -20,7 +20,7 @@
 
 /* Public defines ----------------------------------------------------- */
 #define ICON_SIZE             (128)
-#define ICON_IMG_SZIE         (1024)
+#define ICON_IMG_SZIE         (1040)
 #define ICON_IMG_HALF_SZIE    (512)
 /* SSD1306 Include Icon */
 #define ICON
@@ -48,16 +48,10 @@ extern const uint8_t icon_in_result_display[3][ICON_SIZE];
  */
 extern const uint8_t icon_please_put_on[ICON_IMG_HALF_SZIE];
 
-
-/**
- * @brief   Personal icon (My idol)
- */
-extern const uint8_t anh_vy[ICON_IMG_SZIE];
-
 /**
  * @brief   Indicate waiting for measurement result
  */
-extern const uint8_t icon_wait[1024];
+extern const uint8_t icon_wait[ICON_IMG_SZIE];
 
 /**
  * @brief   Indicate action completed successfully
@@ -73,6 +67,11 @@ extern const uint8_t icon_action_fail[ICON_IMG_SZIE];
  * @brief   Prompt verification using RFID
  */
 extern const uint8_t icon_rfid_please[ICON_IMG_SZIE];
+
+/**
+ * @brief   UTE logo
+ */
+extern const uint8_t icon_ute[ICON_IMG_SZIE];
 #endif
 /* Public function prototypes ----------------------------------------- */
 

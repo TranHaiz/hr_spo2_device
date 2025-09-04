@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "drv_ssd1306.h"
+#include "bsp_screen.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -90,16 +90,8 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-  drv_ssd1306_type_t oled_1 =
-  {
-    .handle = &hi2c1,
-    .cursor.x = 0,
-    .cursor.y = 0,
-    .add = SSD1306_I2C_SA,
-  };
-  drv_ssd1306_init(&oled_1, 127);
-  drv_ssd1306_write_string(&oled_1, font16x26, "Hello", DRV_SSD1306_WHITE_BLACK);
-  drv_ssd1306_update_screen(&oled_1, oled_1.buffer, DRV_SSD1306_BUFFER_SIZE);
+  bsp_screen_init(&screen_1, 127);
+  bsp_screen_draw_img(&screen_1, icon_ute);
   /* USER CODE END 2 */
 
   /* Infinite loop */
