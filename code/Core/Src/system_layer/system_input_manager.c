@@ -1,0 +1,182 @@
+/**
+ * @file       system_input_manager.c
+ * @copyright  Copyright (C) 2019 ITRVN. All rights reserved.
+ * @license    This project is released under the Fiot License.
+ * @version    major.minor.patch
+ * @date       2025-08-15
+ * @author     Hai Tran
+ *
+ * @brief      System input manager module.
+ *             It manages supported inputs and sends the corresponding
+ *             data to the process control module.
+ */
+
+/* Includes ----------------------------------------------------------- */
+#include "system_input_manager.h"
+#include <string.h>
+/* Private defines ---------------------------------------------------- */
+
+/* Private enumerate/structure ---------------------------------------- */
+typedef enum
+{
+	SYS_INPUT_SEN_IDLE,
+	SYS_INPUT_SEN_BEGIN
+} input_sensor_start_t;
+
+typedef enum
+{
+	SYS_INPUT_SEN_PENDING,
+	SYS_INPUT_SEN_DONE
+} input_sensor_state_t;
+
+/* Private macros ----------------------------------------------------- */
+
+/* Private variables -------------------------------------------------- */
+
+// testing variables, replace by local when release
+uint8_t s_input_btn = 0;
+//uint32_t input_rfid = 0;
+
+uint8_t input_sensor_state = 0; // change it when formatting
+uint8_t input_sensor_start = 0; // change it when formatting
+
+common_patient_data_t input_patient_data;
+
+bsp_rfid_opeation_status_t status = BSP_RFID_OPERATION_STATUS_SUCCESS;
+/* Public variables --------------------------------------------------- */
+
+/* Private function prototypes ---------------------------------------- */
+sys_input_event_t btn_to_event(uint8_t btn);
+
+/* Function definitions ----------------------------------------------- */
+void sys_input_init(void)
+{
+  bsp_rfid_init();
+  bsp_hr_spo2_init(&hr_spo2_sen_1);
+	bsp_touch_pad_init();
+}
+
+sys_input_event_t sys_input_manager(sys_input_manager_state_t state)
+{
+	sys_input_event_t event = SYS_INPUT_EVENT_NONE;
+
+	switch (state)
+	{
+	case SYS_INPUT_STATE_BTN:
+	{
+		// read button
+		s_input_btn = bsp_touch_pad_read(&tp1);
+		// make event
+		if (s_input_btn != 0)
+		{
+			if (s_input_btn == 13)
+			{
+				s_input_btn = 0;
+			}
+
+			event = btn_to_event(s_input_btn);
+		}
+
+		break;
+	}
+	case SYS_INPUT_STATE_RFID:
+	{
+		// read id
+	  status = bsp_rfid_read(&rfid1);
+		// identify
+	  if (strcmp(rfid1.uid, SYS_INPUT_VALID_RFID) == 0)
+	  {
+	    event = SYS_INPUT_EVENT_CHECK_OK;
+	    memset(rfid1.uid, 0, BSP_RFID_UID_LENGTH);
+	    break;
+	  }
+
+		// read button
+		s_input_btn = bsp_touch_pad_read(&tp1);
+		// make event
+		if (s_input_btn != 0)
+		{
+			if (s_input_btn == 13)
+			{
+				s_input_btn = 0;
+			}
+
+			event = btn_to_event(s_input_btn);
+		}
+
+		break;
+	}
+	case SYS_INPUT_STATE_SENSOR_DETECT:
+	{
+		//Detect start
+	  input_sensor_start = bsp_hr_spo2_detect_finger(&hr_spo2_sen_1);
+		/*If detect user put on device*/
+		if (input_sensor_start == SYS_INPUT_SEN_BEGIN)
+		{
+			event = SYS_INPUT_EVENT_MEASURE_START;
+			input_sensor_start = SYS_INPUT_SEN_IDLE;
+		}
+		else
+		{
+			// read button
+			s_input_btn = bsp_touch_pad_read(&tp1);
+			// make event
+			if (s_input_btn)
+			{
+				event = btn_to_event(s_input_btn);
+			}
+		}
+
+		break;
+	}
+	case SYS_INPUT_STATE_SENSOR:
+	{
+		//Read sensor
+	  input_sensor_state = bsp_hr_spo2_measure(&hr_spo2_sen_1);
+		//Make event
+		if (input_sensor_state == SYS_INPUT_SEN_DONE)
+		{
+		  input_patient_data = bsp_hr_spo2_get_value();
+			event = SYS_INPUT_EVENT_MEASURE_DONE;
+			input_sensor_state = SYS_INPUT_SEN_PENDING;
+			break;
+		}
+		else
+		{
+		  event = SYS_INPUT_EVENT_NONE;
+		}
+		break;
+	}
+	}
+	return event;
+}
+
+uint8_t sys_input_get_btn_pressed(void)
+{
+	return s_input_btn;
+}
+
+common_patient_data_t sys_input_get_current_data(void)
+{
+	return input_patient_data;
+}
+/* Private definitions ----------------------------------------------- */
+sys_input_event_t btn_to_event(uint8_t btn)
+{
+	sys_input_event_t event_buffer;
+	if (btn < 10)
+	{
+		event_buffer = SYS_INPUT_EVENT_BTN_NUMBER;
+	}
+	else
+	{
+		event_buffer = btn;
+	}
+	return event_buffer;
+}
+
+void sys_input_reset()
+{
+	s_input_btn = 0;
+}
+/* End of file -------------------------------------------------------- */

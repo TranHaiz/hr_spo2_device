@@ -25,9 +25,9 @@
 #define BSP_SCREEN_GENERAL_FONT (font11x18) // Default font
 #define BSP_SCREEN_HISTORY_LIST_FONT (font7x10)
 #define BSP_SCREEN_OY_SCOPE (5)							// Spacing between 2 points on Oy
-#define BSP_SCREEN_GRAPH_MARGIN_LEFT (24)		// Left margin of graph area
+#define BSP_SCREEN_GRAPH_MARGIN_LEFT (30)		// Left margin of graph area
 #define BSP_SCREEN_GRAPH_MARGIN_BOTTOM (14) // Bottom margin of graph area
-#define BSP_SCREEN_WIDTH (128)
+#define BSP_SCREEN_WIDTH (130)
 #define BSP_SCREEN_HEIGHT (64)
 #define BSP_SCREEN_GRAPH_WIDTH (BSP_SCREEN_WIDTH - BSP_SCREEN_GRAPH_MARGIN_LEFT)
 
