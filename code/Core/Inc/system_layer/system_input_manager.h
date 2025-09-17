@@ -55,7 +55,7 @@ typedef enum
   SYS_INPUT_EVENT_BTN_LEFT    	= 14,
   SYS_INPUT_EVENT_BTN_DOWN    	= 15,
   SYS_INPUT_EVENT_BTN_RIGHT   	= 16,
-  SYS_INPUT_EVENT_CHECK_OK		  = 17,
+  SYS_INPUT_EVENT_CHECK_OK		  = 17, // Use for check or read rfid
   SYS_INPUT_EVENT_MEASURE_START	= 18,
   SYS_INPUT_EVENT_MEASURE_DONE 	= 19,
 
@@ -63,6 +63,13 @@ typedef enum
 }
 sys_input_event_t;
 
+// Because the old version just read rfid end return CHECK_OK so it is created
+typedef enum
+{
+  SYS_INPUT_CHECK_RFID,
+  SYS_INPUT_READ_RFID
+}
+sys_input_rfid_event_state_t;
 /* Public macros ------------------------------------------------------ */
 
 
@@ -102,6 +109,9 @@ common_patient_data_t sys_input_get_current_data(void);
  * @brief  Reset input manager state
  */
 void sys_input_reset();
+
+void sys_input_change_input_rfid_state(sys_input_rfid_event_state_t rfid_state);
+void sys_input_get_new_rfid_code(uint8_t* rfid_code);
 #endif // __SYSTEM_INPUT_MANAGER_H
 /* End of file -------------------------------------------------------- */
 

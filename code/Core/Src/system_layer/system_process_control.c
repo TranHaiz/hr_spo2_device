@@ -72,6 +72,7 @@ typedef struct
 	uint32_t password_buff;
 
 	bool verify_status;
+	uint8_t rfid_code[SYS_INPUT_RFID_CODE_LENGHT];
 }
 sys_process_ui_context_t;
 /* Private macros ----------------------------------------------------- */
@@ -186,6 +187,27 @@ static void handle_set_volume_numbers(void);
  * @brief Set status verify on/off(on = 1, off = 0)
  */
 static void handle_change_status_verify(void);
+/* ----------------- SETTING RFID------------- */
+/**
+ * @brief Set up to read new rfid code
+ */
+static void handle_set_up_read_new_rfid(void);
+
+/**
+ * @brief Set up default mode rfid
+ */
+static void handle_set_default_read_rfid(void);
+
+/**
+ * @brief Save new rfid code
+ */
+static void handle_save_new_rfid_code(void);
+
+/* ----------------- SETTING PASSWORD------------- */
+/**
+ * @brief Save new password code
+ */
+static void handle_save_new_password(void);
 /* ----------------- MEASURE ----------------- */
 
 /* ----------------- MEASURING ----------------- */
@@ -331,6 +353,8 @@ const sys_ui_type_t ui_request_table[RUNNING_STATE_SIZE] =
     [SYS_PROCESS_RUN_SETTING_CONTRAST] 		= SYS_UI_SET_CONTRAST,
     [SYS_PROCESS_RUN_SETTING_VOLUME]   		= SYS_UI_SET_VOLUME,
     [SYS_PROCESS_RUN_SETTING_VERIFY]      = SYS_UI_MENU,
+    [SYS_PROCESS_RUN_SET_NEW_RFID]        = SYS_UI_VERIFY_RFID,
+    [SYS_PROCESS_RUN_SET_NEW_PASSWORD]    = SYS_UI_VERIFY_PASSWORD,
     [SYS_PROCESS_RUN_SET_STATUS_VERIFY]   = SYS_UI_SET_STATUS_VERIFY,
     [SYS_PROCESS_RUN_MEASURE]          		= SYS_UI_MEASURE_ANNOUNCE,
     [SYS_PROCESS_RUN_MEASURING]        		= SYS_UI_MEASURE_WAIT,
@@ -405,7 +429,7 @@ const sys_process_state_running_transition_t fsm_running_table[FSM_TABLE_RUNNING
 
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, 0, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_STATUS_VERIFY,  NULL }, // Enter set status verify
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, 1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_NEW_PASSWORD,  NULL }, // Enter change password
-	{ SYS_PROCESS_RUN_SETTING_VERIFY, 2, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_NEW_RFID,  NULL }, // Enter change rfid
+	{ SYS_PROCESS_RUN_SETTING_VERIFY, 2, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_NEW_RFID,  handle_set_up_read_new_rfid }, // Enter change rfid
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_DOWN, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_inc_point }, // Increase point
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_UP, SYS_PROCESS_RUN_SETTING_VERIFY, handle_dec_point }, // Decrease point
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_SETTING, handle_prev_menu }, // Back to menu setting
@@ -413,7 +437,13 @@ const sys_process_state_running_transition_t fsm_running_table[FSM_TABLE_RUNNING
 	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_save_new_setting },// Back to menu setting verify
 	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_STATUS_VERIFY,  handle_change_status_verify }, // Change verify status
 
-	{ SYS_PROCESS_RUN_SET_NEW_RFID, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_SET_NEW_RFID,  handle_save_new_setting },// Back to menu setting verify
+	{ SYS_PROCESS_RUN_SET_NEW_RFID, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_set_default_read_rfid },// Back to menu setting verify
+	{ SYS_PROCESS_RUN_SET_NEW_RFID, -1, SYS_INPUT_EVENT_CHECK_OK, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_save_new_rfid_code },// Back to menu setting verify
+
+	{ SYS_PROCESS_RUN_SET_NEW_PASSWORD, -1, SYS_INPUT_EVENT_BTN_NUMBER, SYS_PROCESS_RUN_SET_NEW_PASSWORD, handle_enter_password }, //Enter number password
+	{ SYS_PROCESS_RUN_SET_NEW_PASSWORD, -1, SYS_INPUT_EVENT_BTN_DOWN, SYS_PROCESS_RUN_SET_NEW_PASSWORD, handle_delete_password }, //Delete pass
+	{ SYS_PROCESS_RUN_SET_NEW_PASSWORD, -1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SETTING_VERIFY, handle_save_new_password }, // Save new password
+	{ SYS_PROCESS_RUN_SET_NEW_PASSWORD, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_SETTING_VERIFY, handle_reset_password }, // Back to menu setting verify
 
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_MEASURE_START, SYS_PROCESS_RUN_MEASURING, NULL }, //Polling sensor, display wait menu
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_MAIN, handle_reset_point }, //Back to main menu
@@ -514,6 +544,8 @@ sys_process_running_state_t sys_process_running_state_control(sys_input_event_t 
 	  bsp_screen_turn_on(&screen_1);
 		//Request UI
 	  s_request_ui = SYS_PROCESS_REQUEST_UI;
+	  // Set mode read RFID
+	  sys_input_change_input_rfid_state(SYS_INPUT_CHECK_RFID);
 	  
 		return s_curent_running_state;
   }
@@ -649,6 +681,10 @@ sys_input_manager_state_t sys_process_input(sys_process_running_state_t state)
 	case SYS_PROCESS_RUN_VERIFY_RFID:
 	{
 		return SYS_INPUT_STATE_RFID;
+	}
+	case SYS_PROCESS_RUN_SET_NEW_RFID:
+	{
+	  return SYS_INPUT_STATE_RFID;
 	}
 	default:
 		return SYS_INPUT_STATE_BTN;
@@ -1015,10 +1051,35 @@ static void handle_set_volume_numbers(void)
 	//Validate range (0–100), reset if out of bounds
 	ui_context.sensity.volume_info = (buff > 100)? num : buff;
 }
-/* ----------------- SETTING VERIF------------- */
+/* ----------------- SETTING VERIFY------------- */
 static void handle_change_status_verify(void)
 {
   ui_context.verify_status = (ui_context.verify_status)? 0 : 1;
+}
+/* ----------------- SETTING RFID------------- */
+static void handle_set_up_read_new_rfid(void)
+{
+  sys_input_change_input_rfid_state(SYS_INPUT_READ_RFID);
+}
+
+static void handle_set_default_read_rfid(void)
+{
+  sys_input_change_input_rfid_state(SYS_INPUT_CHECK_RFID);
+}
+
+static void handle_save_new_rfid_code(void)
+{
+  sys_input_get_new_rfid_code(ui_context.rfid_code); // Set new rfid code
+  sys_input_change_input_rfid_state(SYS_INPUT_CHECK_RFID); // Change state after set
+}
+
+/* ----------------- SETTING PASSWORD------------- */
+static void handle_save_new_password(void)
+{
+  password = ui_context.password_buff; // Save new password
+  ui_context.password_buff = 0; // Delete buff
+  sys_ui_display_action_done();// Announce save done
+  sys_time_delay(200);
 }
 /* ----------------- MEASURE ----------------- */
 

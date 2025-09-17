@@ -15,7 +15,7 @@
 #include "system_input_manager.h"
 #include <string.h>
 /* Private defines ---------------------------------------------------- */
-
+#define SYS_INPUT_NONE_RFID_CODE    ("0000000000")
 /* Private enumerate/structure ---------------------------------------- */
 typedef enum
 {
@@ -43,6 +43,8 @@ uint8_t input_sensor_start = 0; // change it when formatting
 common_patient_data_t input_patient_data;
 
 bsp_rfid_opeation_status_t status = BSP_RFID_OPERATION_STATUS_SUCCESS;
+
+sys_input_rfid_event_state_t s_input_rfid_state = SYS_INPUT_CHECK_RFID;
 /* Public variables --------------------------------------------------- */
 uint8_t s_input_valid_rfid[SYS_INPUT_RFID_CODE_LENGHT] = "10005E216F"; // default valid rfid
 
@@ -84,13 +86,30 @@ sys_input_event_t sys_input_manager(sys_input_manager_state_t state)
 	{
 		// read id
 	  status = bsp_rfid_read(&rfid1);
-		// identify
-	  if (strcmp(rfid1.uid, s_input_valid_rfid) == 0)
+
+	  // case 1: identify
+	  if(s_input_rfid_state == SYS_INPUT_CHECK_RFID)
 	  {
-	    event = SYS_INPUT_EVENT_CHECK_OK;
-	    memset(rfid1.uid, 0, BSP_RFID_UID_LENGTH);
-	    break;
+
+	    if (strcmp(rfid1.uid, s_input_valid_rfid) == 0)
+      {
+        event = SYS_INPUT_EVENT_CHECK_OK;
+        memset(rfid1.uid, 0, BSP_RFID_UID_LENGTH);
+        break;
+      }
 	  }
+	  // case 2: just read
+	  else
+	  {
+	    if(strcmp(rfid1.uid, SYS_INPUT_NONE_RFID_CODE) != 0)
+      {
+          //event = SYS_INPUT_EVENT_CHECK_OK;
+          // Still storage id in rfid1
+          //break;
+      }
+
+	  }
+
 
 		// read button
 		s_input_btn = bsp_touch_pad_read(&tp1);
@@ -160,6 +179,16 @@ uint8_t sys_input_get_btn_pressed(void)
 common_patient_data_t sys_input_get_current_data(void)
 {
 	return input_patient_data;
+}
+
+void sys_input_change_input_rfid_state(sys_input_rfid_event_state_t rfid_state)
+{
+  s_input_rfid_state = rfid_state;
+}
+void sys_input_get_new_rfid_code(uint8_t* rfid_code)
+{
+  memcpy(rfid_code, rfid1.uid, SYS_INPUT_RFID_CODE_LENGHT); // Assign new rfid code
+  memset(rfid1.uid, 0, BSP_RFID_UID_LENGTH); // Delete after assign
 }
 /* Private definitions ----------------------------------------------- */
 sys_input_event_t btn_to_event(uint8_t btn)
