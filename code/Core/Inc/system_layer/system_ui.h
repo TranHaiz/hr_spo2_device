@@ -37,6 +37,7 @@ typedef enum
 	SYS_UI_SET_TIME,
 	SYS_UI_SET_CONTRAST,
 	SYS_UI_SET_VOLUME,
+	SYS_UI_SET_STATUS_VERIFY,
 	SYS_UI_MEASURE_ANNOUNCE,
 	SYS_UI_MEASURE_WAIT,
 	SYS_UI_MEASURE_RESULT,
@@ -113,6 +114,11 @@ typedef struct
 sys_ui_time_setting_t;
 
 /**
+ * @brief  UI display status verify information
+ */
+typedef bool sys_ui_display_status_t;
+
+/**
  * @brief  UI information union for multiple screen types
  *
  * @note   Some UI screens (e.g., SYS_UI_NONE, SYS_UI_MEASURE_ANNOUNCE,
@@ -129,6 +135,7 @@ typedef union
 	sys_ui_time_setting_t time_setting_info; //SYS_UI_SET_TIME
 	sys_ui_contrast_setting_t contrast_info; //SYS_UI_SET_CONTRAST
 	sys_ui_volume_setting_t volume_info; //SYS_UI_SET_VOLUME
+	sys_ui_display_status_t verify_status_info;// SYS_UI_SET_STATUS_VERIFY
 }
 sys_ui_info_t;
 /* Public macros ------------------------------------------------------ */

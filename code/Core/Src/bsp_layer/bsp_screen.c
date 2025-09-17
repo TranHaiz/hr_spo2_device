@@ -949,6 +949,16 @@ void bsp_screen_turn_on(bsp_screen_type_t *screen)
 	drv_ssd1306_set_display_on(screen);
 }
 
+void bsp_screen_display_status(bsp_screen_type_t *screen, bool status){
+  if(status)
+  {
+    bsp_screen_draw_img(screen, icon_on);
+  }
+  else
+  {
+    bsp_screen_draw_img(screen, icon_off);
+  }
+}
 /* Private definitions ----------------------------------------------- */
 void bsp_screen_graph_init(bsp_screen_type_t *screen, bsp_screen_scope_t scope)
 {

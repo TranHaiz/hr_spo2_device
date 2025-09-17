@@ -55,6 +55,7 @@ sys_process_sensity_t;
  *          	- System time information.
  *          	- User sensitivity settings (contrast, volume).
  *          	- Password buffer for verification.
+ *          	- Verify status (on/off)
  */
 typedef struct
 {
@@ -69,6 +70,8 @@ typedef struct
 
 	sys_process_sensity_t sensity;
 	uint32_t password_buff;
+
+	bool verify_status;
 }
 sys_process_ui_context_t;
 /* Private macros ----------------------------------------------------- */
@@ -178,7 +181,11 @@ static void handle_set_volume_dec(void);
  * @brief Set volume via numeric input
  */
 static void handle_set_volume_numbers(void);
-
+/* ----------------- SETTING VERIF------------- */
+/**
+ * @brief Set status verify on/off(on = 1, off = 0)
+ */
+static void handle_change_status_verify(void);
 /* ----------------- MEASURE ----------------- */
 
 /* ----------------- MEASURING ----------------- */
@@ -398,6 +405,8 @@ const sys_process_state_running_transition_t fsm_running_table[FSM_TABLE_RUNNING
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_DOWN, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_inc_point }, // Increase point
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_UP, SYS_PROCESS_RUN_SETTING_VERIFY, handle_dec_point }, // Decrease point
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_SETTING, handle_prev_menu }, // Back to menu setting
+
+	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_STATUS_VERIFY,  handle_change_status_verify }, // Increase point
 
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_MEASURE_START, SYS_PROCESS_RUN_MEASURING, NULL }, //Polling sensor, display wait menu
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_MAIN, handle_reset_point }, //Back to main menu
@@ -974,6 +983,11 @@ static void handle_set_volume_numbers(void)
 	uint16_t buff = (uint16_t)(ui_context.sensity.volume_info * 10) + num;
 	//Validate range (0–100), reset if out of bounds
 	ui_context.sensity.volume_info = (buff > 100)? num : buff;
+}
+/* ----------------- SETTING VERIF------------- */
+static void handle_change_status_verify(void)
+{
+  ui_context.verify_status = ~ui_context.verify_status;
 }
 /* ----------------- MEASURE ----------------- */
 

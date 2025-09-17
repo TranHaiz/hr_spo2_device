@@ -127,6 +127,11 @@ void sys_ui_display_control(sys_ui_type_t ui_screen, sys_ui_info_t info)
 		bsp_screen_set_volume(&screen_1, info.volume_info);
 		break;
 	}
+	case SYS_UI_SET_STATUS_VERIFY:
+	{
+	  bsp_screen_display_status(&screen_1, info.verify_status_info);
+	  break;
+	}
 	default:
 		break;
 	}

@@ -69,6 +69,16 @@ extern const uint8_t icon_action_fail[ICON_IMG_SZIE];
 extern const uint8_t icon_rfid_please[ICON_IMG_SZIE];
 
 /**
+ * @brief   Status ON
+ */
+extern const uint8_t icon_on[ICON_IMG_SZIE];
+
+/**
+ * @brief   Status ON
+ */
+extern const uint8_t icon_off[ICON_IMG_SZIE];
+
+/**
  * @brief   UTE logo
  */
 extern const uint8_t icon_ute[ICON_IMG_SZIE];

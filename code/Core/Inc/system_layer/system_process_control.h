@@ -23,7 +23,7 @@
 #include "bsp_buzzer.h"
 /* Public defines ----------------------------------------------------- */
 #define FSM_TABLE_RUNNING_SIZE    (80)
-#define RUNNING_STATE_SIZE		    (21)
+#define RUNNING_STATE_SIZE		    (22)
 #define EVENT_MAX			            (19)
 #define RUNNING_STATE_MAX	        RUNNING_STATE_SIZE
 /* Public enumerate/structure ----------------------------------------- */
@@ -66,6 +66,7 @@ typedef enum
   SYS_PROCESS_RUN_SETTING_CONTRAST,
   SYS_PROCESS_RUN_SETTING_VOLUME,
   SYS_PROCESS_RUN_SETTING_VERIFY, // new
+  SYS_PROCESS_RUN_SET_STATUS_VERIFY,// new
   SYS_PROCESS_RUN_SET_NEW_PASSWORD,// new
   SYS_PROCESS_RUN_SET_NEW_RFID, // new
 

@@ -49,6 +49,7 @@ typedef enum
 	BSP_SCREEN_SCOPE_x2 = 2		 // 120 / 30 = 120 point
 } bsp_screen_scope_t;
 
+
 #ifdef BSP_VERSION_1
 typedef struct
 {
@@ -267,6 +268,8 @@ void bsp_screen_set_volume(bsp_screen_type_t *screen, uint8_t volume);
 
 void bsp_screen_turn_off(bsp_screen_type_t *screen);
 void bsp_screen_turn_on(bsp_screen_type_t *screen);
+
+void bsp_screen_display_status(bsp_screen_type_t *screen, bool status);
 #endif
 
 #endif // __BSP_SCREEN_H
