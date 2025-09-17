@@ -48,7 +48,7 @@ common_menu_type_t menu_setting =
 				"__TIME_SET_",
 				"__CONTRAST_",
 				"__VOLUME___",
-				NULL,
+				"__VERIFY___",
 		},
 		.next = { NULL, NULL, NULL, NULL, },
 
