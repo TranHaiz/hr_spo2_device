@@ -284,7 +284,7 @@ const bsp_screen_scope_t s_process_ox_scope[SYS_PROCESS_NUM_SCOPES] =
 	BSP_SCREEN_SCOPE_x2
 };
 
-//Maximum selectable items in each system running state
+// Maximum selectable items in each system running state
 const int max_select[RUNNING_STATE_SIZE] =
 {
     [SYS_PROCESS_RUN_MENU_MAIN]              = 4,
@@ -292,11 +292,12 @@ const int max_select[RUNNING_STATE_SIZE] =
     [SYS_PROCESS_RUN_MENU_HISTORY_GRAPH]     = 2,
     [SYS_PROCESS_RUN_MENU_SETTING]           = 4,
     [SYS_PROCESS_RUN_SETTING_TIME]           = 7,
+    [SYS_PROCESS_RUN_SETTING_VERIFY]         = 3,
     [SYS_PROCESS_RUN_MEASURE_RESULT]         = 3,
 		[SYS_PROCESS_RUN_MENU_VERIFY]		 				 = 2
 };
 
-//Maximum scroll in each system running state
+// Maximum scroll in each system running state, max option actual in screen
 const int max_scroll[RUNNING_STATE_SIZE] =
 {
     [SYS_PROCESS_RUN_MENU_MAIN]              = 3,
@@ -304,6 +305,7 @@ const int max_scroll[RUNNING_STATE_SIZE] =
     [SYS_PROCESS_RUN_MENU_HISTORY_GRAPH]     = 2,
 		[SYS_PROCESS_RUN_HISTORY_LIST]     		 	 = 2,
     [SYS_PROCESS_RUN_MENU_SETTING]           = 3,
+    [SYS_PROCESS_RUN_SETTING_VERIFY]         = 3,
 		[SYS_PROCESS_RUN_MENU_VERIFY]			 			 = 2
 };
 
@@ -370,7 +372,7 @@ const sys_process_state_running_transition_t fsm_running_table[FSM_TABLE_RUNNING
 	{ SYS_PROCESS_RUN_MENU_SETTING, 0, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SETTING_TIME, handle_set_time_strart }, //Display setting time
 	{ SYS_PROCESS_RUN_MENU_SETTING, 1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SETTING_CONTRAST, NULL }, //Display setting contrast
 	{ SYS_PROCESS_RUN_MENU_SETTING, 2, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SETTING_VOLUME, NULL }, //Display setting volume
-	{ SYS_PROCESS_RUN_MENU_SETTING, 3, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SETTING_VERIFY, NULL }, //Display setting verify
+	{ SYS_PROCESS_RUN_MENU_SETTING, 3, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SETTING_VERIFY, handle_next_menu }, //Display setting verify
 	{ SYS_PROCESS_RUN_MENU_SETTING, -1, SYS_INPUT_EVENT_BTN_DOWN, SYS_PROCESS_RUN_MENU_SETTING, handle_inc_point },	//Increase select and scroll
 	{ SYS_PROCESS_RUN_MENU_SETTING, -1, SYS_INPUT_EVENT_BTN_UP, SYS_PROCESS_RUN_MENU_SETTING, handle_dec_point }, //Decrease select and scroll
 	{ SYS_PROCESS_RUN_MENU_SETTING, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_MAIN, handle_prev_menu }, //Back to main menu
@@ -392,6 +394,10 @@ const sys_process_state_running_transition_t fsm_running_table[FSM_TABLE_RUNNING
 	{ SYS_PROCESS_RUN_SETTING_VOLUME, -1, SYS_INPUT_EVENT_BTN_UP, SYS_PROCESS_RUN_SETTING_VOLUME, handle_set_volume_inc }, //Increase volume
 	{ SYS_PROCESS_RUN_SETTING_VOLUME, -1, SYS_INPUT_EVENT_BTN_NUMBER, SYS_PROCESS_RUN_SETTING_VOLUME, handle_set_volume_numbers }, //Enter number
 	{ SYS_PROCESS_RUN_SETTING_VOLUME, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_SETTING, handle_save_new_setting }, //Back to menu setting
+
+	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_DOWN, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_inc_point }, // Increase point
+	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_UP, SYS_PROCESS_RUN_SETTING_VERIFY, handle_dec_point }, // Decrease point
+	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_SETTING, handle_prev_menu }, // Back to menu setting
 
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_MEASURE_START, SYS_PROCESS_RUN_MEASURING, NULL }, //Polling sensor, display wait menu
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_MAIN, handle_reset_point }, //Back to main menu
