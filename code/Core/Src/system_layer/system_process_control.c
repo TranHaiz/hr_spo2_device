@@ -465,8 +465,18 @@ void sys_process_control_init(void)
 	ui_context.sensity.volume_info 	= lastest_cfg.buzzer_volume;
 	ui_context.verify_status = lastest_cfg.verify_status;
 	
-	//Default UI is menu verify
-	ui_context.menu = &menu_verify;
+	// Set default UI base on status verify ON or OFF
+	if(ui_context.verify_status)
+	{
+	  ui_context.menu = &menu_verify;
+	  s_curent_running_state = SYS_PROCESS_RUN_MENU_VERIFY;
+	}
+	else
+	{
+	  ui_context.menu = &menu_main;
+	  s_curent_running_state = SYS_PROCESS_RUN_MENU_MAIN;
+	}
+
 
 	//Setup buzzer
 	bsp_buzzer_init(&buzzer_1);
@@ -490,7 +500,14 @@ sys_process_running_state_t sys_process_running_state_control(sys_input_event_t 
   if(s_curent_running_state == SYS_PROCESS_RUN_TURN_OFF)
   {
 		//Set to default state
-	  s_curent_running_state = SYS_PROCESS_RUN_MENU_VERIFY;
+    if(ui_context.verify_status)
+    {
+      s_curent_running_state = SYS_PROCESS_RUN_MENU_VERIFY;
+    }
+    else
+    {
+      s_curent_running_state = SYS_PROCESS_RUN_MENU_MAIN;
+    }
 		//Turn on screen
 	  bsp_screen_turn_on(&screen_1);
 		//Request UI
@@ -1182,12 +1199,18 @@ static void handle_dec_history_list(void)
 	uint32_t start_index = ui_context.pointer.select - ui_context.pointer.scroll;
 	ui_context.past_records = sys_data_get_history_list(start_index);
 }
-
 /* ----------------- TURN OFF ----------------- */
 static void handle_turn_off_ok(void)
 {
-	//Reset to default menu (verify menu)
-	ui_context.menu = &menu_verify;
+	//Reset to default menu
+  if(ui_context.verify_status)
+  {
+    ui_context.menu = &menu_verify;
+  }
+  else
+  {
+    ui_context.menu = &menu_main;
+  }
 	//Reset pointer (selection and scroll)
 	handle_reset_point();
 	//Turn off the screen
