@@ -91,6 +91,7 @@ common_menu_type_t;
 /* Public variables --------------------------------------------------- */
 extern common_menu_type_t menu_main;
 extern common_menu_type_t menu_setting;
+extern common_menu_type_t menu_setting_verify;
 extern common_menu_type_t menu_history;
 extern common_menu_type_t menu_verify;
 extern common_menu_type_t menu_history_graph;

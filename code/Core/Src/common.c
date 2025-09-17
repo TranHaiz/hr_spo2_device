@@ -50,7 +50,21 @@ common_menu_type_t menu_setting =
 				"__VOLUME___",
 				"__VERIFY___",
 		},
-		.next = { NULL, NULL, NULL, NULL, },
+		.next = { NULL, NULL, NULL, &menu_setting_verify, },
+
+};
+
+common_menu_type_t menu_setting_verify =
+{
+    .prev = &menu_setting,
+    .opt =
+    {
+        "__STATUS___",
+        "__PASSWORD_",
+        "__RFID_CARD",
+        NULL,
+    },
+    .next = { NULL, NULL, NULL, NULL, },
 
 };
 
