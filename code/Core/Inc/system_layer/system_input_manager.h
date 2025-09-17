@@ -23,7 +23,10 @@
 #include "bsp_rfid.h"
 #include "bsp_hr_spo2.h"
 /* Public defines ----------------------------------------------------- */
-#define	SYS_INPUT_VALID_PASS	  (235)
+#define	SYS_INPUT_VALID_PASS	        (235)
+#define SYS_INPUT_RFID_CODE_LENGHT    (11)
+#define SYS_INPUT_PASSWORD_LENGHT     (8)
+
 //#define SYS_INPUT_VALID_RFID	  ("E1DC60A3FE")
 #define SYS_INPUT_VALID_RFID    ("10005E216F")
 /* Public enumerate/structure ----------------------------------------- */
@@ -64,6 +67,7 @@ sys_input_event_t;
 
 
 /* Public variables --------------------------------------------------- */
+extern uint8_t s_input_valid_rfid[SYS_INPUT_RFID_CODE_LENGHT];
 
 /* Public function prototypes ----------------------------------------- */
 /**

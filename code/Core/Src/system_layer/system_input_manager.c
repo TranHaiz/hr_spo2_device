@@ -44,6 +44,7 @@ common_patient_data_t input_patient_data;
 
 bsp_rfid_opeation_status_t status = BSP_RFID_OPERATION_STATUS_SUCCESS;
 /* Public variables --------------------------------------------------- */
+uint8_t s_input_valid_rfid[SYS_INPUT_RFID_CODE_LENGHT] = "10005E216F"; // default valid rfid
 
 /* Private function prototypes ---------------------------------------- */
 sys_input_event_t btn_to_event(uint8_t btn);
@@ -84,7 +85,7 @@ sys_input_event_t sys_input_manager(sys_input_manager_state_t state)
 		// read id
 	  status = bsp_rfid_read(&rfid1);
 		// identify
-	  if (strcmp(rfid1.uid, SYS_INPUT_VALID_RFID) == 0)
+	  if (strcmp(rfid1.uid, s_input_valid_rfid) == 0)
 	  {
 	    event = SYS_INPUT_EVENT_CHECK_OK;
 	    memset(rfid1.uid, 0, BSP_RFID_UID_LENGTH);

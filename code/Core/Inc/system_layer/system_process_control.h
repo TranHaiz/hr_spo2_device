@@ -22,7 +22,7 @@
 #include "system_data_manager.h"
 #include "bsp_buzzer.h"
 /* Public defines ----------------------------------------------------- */
-#define FSM_TABLE_RUNNING_SIZE    (80)
+#define FSM_TABLE_RUNNING_SIZE    (100)
 #define RUNNING_STATE_SIZE		    (22)
 #define EVENT_MAX			            (19)
 #define RUNNING_STATE_MAX	        RUNNING_STATE_SIZE

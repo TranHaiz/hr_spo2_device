@@ -413,6 +413,8 @@ const sys_process_state_running_transition_t fsm_running_table[FSM_TABLE_RUNNING
 	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_save_new_setting },// Back to menu setting verify
 	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_STATUS_VERIFY,  handle_change_status_verify }, // Change verify status
 
+	{ SYS_PROCESS_RUN_SET_NEW_RFID, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_SET_NEW_RFID,  handle_save_new_setting },// Back to menu setting verify
+
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_MEASURE_START, SYS_PROCESS_RUN_MEASURING, NULL }, //Polling sensor, display wait menu
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_MAIN, handle_reset_point }, //Back to main menu
 
