@@ -16,7 +16,8 @@
 #define __COMMON_H
 /* Includes ----------------------------------------------------------- */
 #include <stdint.h>
-#include  <stddef.h>
+#include <stddef.h>
+#include <stdbool.h>
 /* Public defines ----------------------------------------------------- */
 #define COMMON_MAX_OPT_MENU 	(4)
 
@@ -73,6 +74,7 @@ typedef struct
 {
 	uint8_t screen_contrast;
 	uint8_t buzzer_volume;
+	bool verify_status;
 }
 common_cfg_t;
 

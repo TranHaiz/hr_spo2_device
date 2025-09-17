@@ -331,6 +331,7 @@ const sys_ui_type_t ui_request_table[RUNNING_STATE_SIZE] =
     [SYS_PROCESS_RUN_SETTING_CONTRAST] 		= SYS_UI_SET_CONTRAST,
     [SYS_PROCESS_RUN_SETTING_VOLUME]   		= SYS_UI_SET_VOLUME,
     [SYS_PROCESS_RUN_SETTING_VERIFY]      = SYS_UI_MENU,
+    [SYS_PROCESS_RUN_SET_STATUS_VERIFY]   = SYS_UI_SET_STATUS_VERIFY,
     [SYS_PROCESS_RUN_MEASURE]          		= SYS_UI_MEASURE_ANNOUNCE,
     [SYS_PROCESS_RUN_MEASURING]        		= SYS_UI_MEASURE_WAIT,
     [SYS_PROCESS_RUN_MEASURE_RESULT]   		= SYS_UI_MEASURE_RESULT,
@@ -402,11 +403,15 @@ const sys_process_state_running_transition_t fsm_running_table[FSM_TABLE_RUNNING
 	{ SYS_PROCESS_RUN_SETTING_VOLUME, -1, SYS_INPUT_EVENT_BTN_NUMBER, SYS_PROCESS_RUN_SETTING_VOLUME, handle_set_volume_numbers }, //Enter number
 	{ SYS_PROCESS_RUN_SETTING_VOLUME, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_SETTING, handle_save_new_setting }, //Back to menu setting
 
+	{ SYS_PROCESS_RUN_SETTING_VERIFY, 0, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_STATUS_VERIFY,  NULL }, // Enter set status verify
+	{ SYS_PROCESS_RUN_SETTING_VERIFY, 1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_NEW_PASSWORD,  NULL }, // Enter change password
+	{ SYS_PROCESS_RUN_SETTING_VERIFY, 2, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_NEW_RFID,  NULL }, // Enter change rfid
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_DOWN, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_inc_point }, // Increase point
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_UP, SYS_PROCESS_RUN_SETTING_VERIFY, handle_dec_point }, // Decrease point
 	{ SYS_PROCESS_RUN_SETTING_VERIFY, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_SETTING, handle_prev_menu }, // Back to menu setting
 
-	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_STATUS_VERIFY,  handle_change_status_verify }, // Increase point
+	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_SETTING_VERIFY,  handle_save_new_setting },// Back to menu setting verify
+	{ SYS_PROCESS_RUN_SET_STATUS_VERIFY, -1, SYS_INPUT_EVENT_BTN_OK, SYS_PROCESS_RUN_SET_STATUS_VERIFY,  handle_change_status_verify }, // Change verify status
 
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_MEASURE_START, SYS_PROCESS_RUN_MEASURING, NULL }, //Polling sensor, display wait menu
 	{ SYS_PROCESS_RUN_MEASURE, -1, SYS_INPUT_EVENT_BTN_QUIT, SYS_PROCESS_RUN_MENU_MAIN, handle_reset_point }, //Back to main menu
@@ -458,6 +463,7 @@ void sys_process_control_init(void)
 	//Assign to buffer
 	ui_context.sensity.contrast_info = lastest_cfg.screen_contrast;
 	ui_context.sensity.volume_info 	= lastest_cfg.buzzer_volume;
+	ui_context.verify_status = lastest_cfg.verify_status;
 	
 	//Default UI is menu verify
 	ui_context.menu = &menu_verify;
@@ -599,6 +605,11 @@ void sys_process_ui_context_update(sys_ui_type_t ui, sys_ui_info_t *ui_info)
 		ui_info->volume_info = ui_context.sensity.volume_info;
 		break;
 	}
+	case SYS_UI_SET_STATUS_VERIFY:
+	{
+	  ui_info->verify_status_info = ui_context.verify_status;
+	  break;
+	}
 	default:
 		break;
 	}
@@ -705,6 +716,7 @@ static void handle_save_new_setting(void)
 	common_cfg_t new;
 	new.screen_contrast = ui_context.sensity.contrast_info;
 	new.buzzer_volume = ui_context.sensity.volume_info;
+	new.verify_status = ui_context.verify_status;
 	//Save new setting
 	bsp_buzzer_set_volume(&buzzer_1, new.buzzer_volume);
 	sys_data_save_new_setting(new);
@@ -987,7 +999,7 @@ static void handle_set_volume_numbers(void)
 /* ----------------- SETTING VERIF------------- */
 static void handle_change_status_verify(void)
 {
-  ui_context.verify_status = ~ui_context.verify_status;
+  ui_context.verify_status = (ui_context.verify_status)? 0 : 1;
 }
 /* ----------------- MEASURE ----------------- */
 
