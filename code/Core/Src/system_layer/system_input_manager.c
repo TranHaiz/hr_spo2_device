@@ -15,7 +15,7 @@
 #include "system_input_manager.h"
 #include <string.h>
 /* Private defines ---------------------------------------------------- */
-#define SYS_INPUT_NONE_RFID_CODE    ("0000000000")
+
 /* Private enumerate/structure ---------------------------------------- */
 typedef enum
 {

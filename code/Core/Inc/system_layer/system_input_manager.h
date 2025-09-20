@@ -26,6 +26,7 @@
 #define	SYS_INPUT_VALID_PASS	        (235)
 #define SYS_INPUT_RFID_CODE_LENGHT    (11)
 #define SYS_INPUT_PASSWORD_LENGHT     (8)
+#define SYS_INPUT_NONE_RFID_CODE    ("0000000000")
 
 /* Public enumerate/structure ----------------------------------------- */
 /**

@@ -72,7 +72,6 @@ typedef struct
 	uint32_t password_buff;
 
 	bool verify_status;
-	uint8_t rfid_code[SYS_INPUT_RFID_CODE_LENGHT];
 }
 sys_process_ui_context_t;
 /* Private macros ----------------------------------------------------- */
@@ -496,7 +495,10 @@ void sys_process_control_init(void)
 	ui_context.sensity.volume_info 	= lastest_cfg.buzzer_volume;
 	ui_context.verify_status = lastest_cfg.verify_status;
 	s_input_valid_password = (lastest_cfg.password)? lastest_cfg.password : s_input_valid_password;
-	
+  if(memcmp(lastest_cfg.uid, SYS_INPUT_NONE_RFID_CODE, SYS_INPUT_RFID_CODE_LENGHT) != 0)
+  {
+    memcpy(s_input_valid_rfid, lastest_cfg.uid, SYS_INPUT_RFID_CODE_LENGHT);
+  }
 	// Set default UI base on status verify ON or OFF
 	if(ui_context.verify_status)
 	{
@@ -773,6 +775,7 @@ static void handle_save_new_setting(void)
 	new.buzzer_volume = ui_context.sensity.volume_info;
 	new.verify_status = ui_context.verify_status;
 	new.password = s_input_valid_password;
+	memcpy(new.uid, s_input_valid_rfid, SYS_INPUT_RFID_CODE_LENGHT);
 	//Save new setting
 	bsp_buzzer_set_volume(&buzzer_1, new.buzzer_volume);
 	sys_data_save_new_setting(new);
@@ -1070,8 +1073,8 @@ static void handle_set_default_read_rfid(void)
 
 static void handle_save_new_rfid_code(void)
 {
-  sys_input_get_new_rfid_code(ui_context.rfid_code); // Set new rfid code
-  memcpy(s_input_valid_rfid, ui_context.rfid_code, SYS_INPUT_RFID_CODE_LENGHT);
+  sys_input_get_new_rfid_code(s_input_valid_rfid); // Set new rfid code
+  handle_save_new_setting(); // Save new rfid code
   sys_input_change_input_rfid_state(SYS_INPUT_CHECK_RFID); // Change state after set
 }
 

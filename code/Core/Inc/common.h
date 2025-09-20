@@ -18,6 +18,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
+#include "bsp_rfid.h"
 /* Public defines ----------------------------------------------------- */
 #define COMMON_MAX_OPT_MENU 	(4)
 
@@ -76,6 +77,7 @@ typedef struct
 	uint8_t buzzer_volume;
 	bool verify_status;
 	uint32_t password;
+	uint8_t uid[BSP_RFID_UID_LENGTH];
 }
 common_cfg_t;
 
