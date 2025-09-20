@@ -75,6 +75,7 @@ typedef struct
 	uint8_t screen_contrast;
 	uint8_t buzzer_volume;
 	bool verify_status;
+	uint32_t password;
 }
 common_cfg_t;
 

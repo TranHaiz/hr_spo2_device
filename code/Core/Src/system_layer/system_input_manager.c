@@ -47,6 +47,7 @@ bsp_rfid_opeation_status_t status = BSP_RFID_OPERATION_STATUS_SUCCESS;
 sys_input_rfid_event_state_t s_input_rfid_state = SYS_INPUT_CHECK_RFID;
 /* Public variables --------------------------------------------------- */
 uint8_t s_input_valid_rfid[SYS_INPUT_RFID_CODE_LENGHT] = "10005E216F"; // default valid rfid
+uint32_t s_input_valid_password = 235; // Default
 
 /* Private function prototypes ---------------------------------------- */
 sys_input_event_t btn_to_event(uint8_t btn);

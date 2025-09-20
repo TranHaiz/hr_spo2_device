@@ -75,6 +75,7 @@ sys_input_rfid_event_state_t;
 
 /* Public variables --------------------------------------------------- */
 extern uint8_t s_input_valid_rfid[SYS_INPUT_RFID_CODE_LENGHT];
+extern uint32_t s_input_valid_password;
 
 /* Public function prototypes ----------------------------------------- */
 /**

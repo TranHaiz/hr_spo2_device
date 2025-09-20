@@ -116,6 +116,8 @@ void sys_data_init(void)
 	{
 		sys_data_delete_patient_data();
 	}
+
+	sys_data_delete_setting_data(); // Use when add new setting feature
 }
 
 uint32_t sys_data_count_patient_data(void)

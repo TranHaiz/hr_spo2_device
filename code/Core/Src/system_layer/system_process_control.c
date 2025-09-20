@@ -297,7 +297,6 @@ static void handle_dec_point(void);
 static void handle_reset_point(void);
 
 /* Private variables -------------------------------------------------- */
-static uint32_t password = SYS_INPUT_VALID_PASS; //If we need change password
 static sys_process_ui_context_t ui_context = {0}; //UI context buffer
 static sys_process_request_ui_t s_request_ui = 0; //Request update UI flag
 static sys_process_running_state_t s_curent_running_state = SYS_PROCESS_RUN_MENU_VERIFY;
@@ -496,6 +495,7 @@ void sys_process_control_init(void)
 	ui_context.sensity.contrast_info = lastest_cfg.screen_contrast;
 	ui_context.sensity.volume_info 	= lastest_cfg.buzzer_volume;
 	ui_context.verify_status = lastest_cfg.verify_status;
+	s_input_valid_password = (lastest_cfg.password)? lastest_cfg.password : s_input_valid_password;
 	
 	// Set default UI base on status verify ON or OFF
 	if(ui_context.verify_status)
@@ -728,7 +728,7 @@ static void handle_reset_password(void)
 static void handle_check_password(void)
 {
 	//Compare entered password with the correct password
-	if(ui_context.password_buff == password)
+	if(ui_context.password_buff == s_input_valid_password)
 	{
 		//Password is correct
 		sys_ui_display_action_done();
@@ -772,6 +772,7 @@ static void handle_save_new_setting(void)
 	new.screen_contrast = ui_context.sensity.contrast_info;
 	new.buzzer_volume = ui_context.sensity.volume_info;
 	new.verify_status = ui_context.verify_status;
+	new.password = s_input_valid_password;
 	//Save new setting
 	bsp_buzzer_set_volume(&buzzer_1, new.buzzer_volume);
 	sys_data_save_new_setting(new);
@@ -1076,7 +1077,8 @@ static void handle_save_new_rfid_code(void)
 /* ----------------- SETTING PASSWORD------------- */
 static void handle_save_new_password(void)
 {
-  password = ui_context.password_buff; // Save new password
+  s_input_valid_password = ui_context.password_buff; // Save new password
+  handle_save_new_setting();
   ui_context.password_buff = 0; // Delete buff
   sys_ui_display_action_done();// Announce save done
   sys_time_delay(200);
