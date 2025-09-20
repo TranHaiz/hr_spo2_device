@@ -51,7 +51,7 @@ uint32_t s_input_valid_password = 235; // Default
 
 /* Private function prototypes ---------------------------------------- */
 sys_input_event_t btn_to_event(uint8_t btn);
-
+uint8_t uid_buff[BSP_RFID_UID_LENGTH];
 /* Function definitions ----------------------------------------------- */
 void sys_input_init(void)
 {
@@ -87,6 +87,7 @@ sys_input_event_t sys_input_manager(sys_input_manager_state_t state)
 	{
 		// read id
 	  status = bsp_rfid_read(&rfid1);
+	  memcpy(uid_buff, rfid1.uid, BSP_RFID_UID_LENGTH);
 
 	  // case 1: identify
 	  if(s_input_rfid_state == SYS_INPUT_CHECK_RFID)
@@ -102,11 +103,11 @@ sys_input_event_t sys_input_manager(sys_input_manager_state_t state)
 	  // case 2: just read
 	  else
 	  {
-	    if(strcmp(rfid1.uid, SYS_INPUT_NONE_RFID_CODE) != 0)
+	    if(status != BSP_RFID_OPERATION_STATUS_FAILED)
       {
-          //event = SYS_INPUT_EVENT_CHECK_OK;
+          event = SYS_INPUT_EVENT_CHECK_OK;
           // Still storage id in rfid1
-          //break;
+          break;
       }
 
 	  }
@@ -188,8 +189,8 @@ void sys_input_change_input_rfid_state(sys_input_rfid_event_state_t rfid_state)
 }
 void sys_input_get_new_rfid_code(uint8_t* rfid_code)
 {
-  memcpy(rfid_code, rfid1.uid, SYS_INPUT_RFID_CODE_LENGHT); // Assign new rfid code
-  memset(rfid1.uid, 0, BSP_RFID_UID_LENGTH); // Delete after assign
+  memcpy(rfid_code, uid_buff, SYS_INPUT_RFID_CODE_LENGHT); // Assign new rfid code
+  memset(uid_buff, 0, BSP_RFID_UID_LENGTH); // Delete after assign
 }
 /* Private definitions ----------------------------------------------- */
 sys_input_event_t btn_to_event(uint8_t btn)

@@ -27,8 +27,6 @@
 #define SYS_INPUT_RFID_CODE_LENGHT    (11)
 #define SYS_INPUT_PASSWORD_LENGHT     (8)
 
-//#define SYS_INPUT_VALID_RFID	  ("E1DC60A3FE")
-#define SYS_INPUT_VALID_RFID    ("10005E216F")
 /* Public enumerate/structure ----------------------------------------- */
 /**
  * @brief  System input manager states

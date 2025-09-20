@@ -1071,6 +1071,7 @@ static void handle_set_default_read_rfid(void)
 static void handle_save_new_rfid_code(void)
 {
   sys_input_get_new_rfid_code(ui_context.rfid_code); // Set new rfid code
+  memcpy(s_input_valid_rfid, ui_context.rfid_code, SYS_INPUT_RFID_CODE_LENGHT);
   sys_input_change_input_rfid_state(SYS_INPUT_CHECK_RFID); // Change state after set
 }
 
